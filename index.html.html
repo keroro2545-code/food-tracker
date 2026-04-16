@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Usagi Food Tracker 🐰</title>
+
+<style>
+body {
+  font-family: "Arial";
+  background: linear-gradient(to bottom, #fff8cc, #fff3a0);
+  margin: 0;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+  color: #ffcc00;
+  font-size: 32px;
+}
+
+.day {
+  background: white;
+  margin: 15px 0;
+  padding: 15px;
+  border-radius: 20px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.day h3 {
+  margin-bottom: 10px;
+  color: #ffaa00;
+}
+
+.meals {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.meal {
+  background: #fffbe6;
+  padding: 10px;
+  border-radius: 15px;
+  text-align: center;
+  border: 2px dashed #ffe066;
+}
+
+.meal b {
+  display: block;
+  margin-bottom: 5px;
+}
+
+img {
+  width: 100%;
+  border-radius: 10px;
+  margin-top: 5px;
+}
+
+input {
+  margin-top: 5px;
+}
+
+/* ปุ่ม */
+button {
+  background: #ffcc00;
+  border: none;
+  padding: 8px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* header cute */
+.header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.usagi {
+  font-size: 40px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="header">
+  <div class="usagi">🐰✨</div>
+  <h1>Usagi Food Tracker 100 Days</h1>
+</div>
+
+<div id="app"></div>
+
+<script>
+const app = document.getElementById("app");
+const meals = ["🌅 เช้า", "🍱 กลางวัน", "🌙 เย็น", "🍩 ขนม"];
+
+function saveData(day, meal, file) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    let data = JSON.parse(localStorage.getItem("foodData")) || {};
+    if (!data[day]) data[day] = {};
+    data[day][meal] = e.target.result;
+    localStorage.setItem("foodData", JSON.stringify(data));
+    render();
+  };
+  reader.readAsDataURL(file);
+}
+
+function render() {
+  const data = JSON.parse(localStorage.getItem("foodData")) || {};
+  app.innerHTML = "";
+
+  for (let i = 1; i <= 100; i++) {
+    const dayDiv = document.createElement("div");
+    dayDiv.className = "day";
+
+    dayDiv.innerHTML = `<h3>🐰 Day ${i}</h3>`;
+
+    const mealDiv = document.createElement("div");
+    mealDiv.className = "meals";
+
+    meals.forEach(meal => {
+      const m = document.createElement("div");
+      m.className = "meal";
+
+      const img = data[i] && data[i][meal]
+        ? `<img src="${data[i][meal]}">`
+        : `<div style="font-size:40px;">🥕</div>`;
+
+      m.innerHTML = `
+        <b>${meal}</b>
+        <input type="file" accept="image/*" onchange="handleUpload(${i}, '${meal}', this)">
+        ${img}
+      `;
+
+      mealDiv.appendChild(m);
+    });
+
+    dayDiv.appendChild(mealDiv);
+    app.appendChild(dayDiv);
+  }
+}
+
+function handleUpload(day, meal, input) {
+  const file = input.files[0];
+  if (file) {
+    saveData(day, meal, file);
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
